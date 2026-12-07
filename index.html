@@ -645,15 +645,19 @@
             e.preventDefault();
             const nameInput = document.getElementById('guest-name');
             const msgInput = document.getElementById('guest-msg');
-            const submitBtn = this.querySelector('button[type="submit"]');
             const name = nameInput.value.trim();
             const msg = msgInput.value.trim();
 
             if (!name || !msg) return;
 
-            const origText = submitBtn.textContent;
-            submitBtn.disabled = true;
-            submitBtn.textContent = '등록 중...';
+            const currentList = JSON.parse(localStorage.getItem('t1band_cheering_2026') || 'null') || [...defaultMessages];
+            const optimisticList = [{ name, msg }, ...currentList];
+            localStorage.setItem('t1band_cheering_2026', JSON.stringify(optimisticList));
+            renderGuestbook(optimisticList);
+
+            nameInput.value = '';
+            msgInput.value = '';
+            showToast('소중한 응원 메시지가 등록되었습니다!');
 
             try {
                 const res = await fetch(GUESTBOOK_API_URL, {
@@ -663,20 +667,8 @@
                 });
                 const data = await res.json();
                 if (!data || !data.ok) throw new Error('save_failed');
-
-                nameInput.value = '';
-                msgInput.value = '';
-                await loadGuestbook();
-                showToast('소중한 응원 메시지가 등록되었습니다!');
             } catch (err) {
-                const localSaved = JSON.parse(localStorage.getItem('t1band_cheering_2026') || 'null') || [...defaultMessages];
-                localSaved.unshift({ name, msg });
-                localStorage.setItem('t1band_cheering_2026', JSON.stringify(localSaved));
-                renderGuestbook(localSaved);
-                showToast('일시적 오류로 임시 저장되었어요. 잠시 후 다시 시도해 주세요.');
-            } finally {
-                submitBtn.disabled = false;
-                submitBtn.textContent = origText;
+                console.warn('시트 백그라운드 저장 실패:', err);
             }
         });
 
