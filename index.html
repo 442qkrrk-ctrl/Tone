@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>티원밴드 2026 Winter Concert 초대장</title>
+    <!-- Tailwind CSS 로드 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Serif KR, Noto Sans KR, Great Vibes, Cinzel -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Great+Vibes&family=Noto+Sans+KR:wght@300;400;500;700&family=Noto+Serif+KR:wght@500;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome 아이콘 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans KR"', 'sans-serif'],
+                        serif: ['"Noto Serif KR"', 'serif'],
+                        script: ['"Great Vibes"', 'cursive'],
+                        display: ['"Cinzel"', 'serif'],
+                    },
+                    colors: {
+                        night: {
+                            950: '#070b19',
+                            900: '#0d142c',
+                            800: '#162044',
+                        },
+                        gold: {
+                            200: '#f5e3b3',
+                            300: '#edd085',
+                            400: '#e2b857',
+                            500: '#c99b3b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 커스텀 스크롤바 및 부드러운 스크롤 */
+        html {
+            scroll-behavior: smooth;
+            background-color: #050811;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        /* 골드 그라데이션 텍스트 효과 */
+        .text-gold-gradient {
+            background: linear-gradient(135deg, #fbf0d0 0%, #e2b857 50%, #b88928 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* 티켓 절취선 효과 */
+        .ticket-divider {
+            position: relative;
+        }
+        .ticket-divider::before,
+        .ticket-divider::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            width: 24px;
+            height: 24px;
+            background-color: #090e20;
+            border-radius: 50%;
+            transform: translateY(-50%);
+            z-index: 10;
+        }
+        .ticket-divider::before {
+            left: -12px;
+            box-shadow: inset -2px 0 4px rgba(0,0,0,0.5);
+        }
+        .ticket-divider::after {
+            right: -12px;
+            box-shadow: inset 2px 0 4px rgba(0,0,0,0.5);
+        }
+
+        /* 하단 안전 영역(노치/홈바) 대응 */
+        .pb-safe {
+            padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+        }
+        .bottom-nav-safe {
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+    </style>
+</head>
+<body class="text-slate-100 antialiased selection:bg-gold-400 selection:text-night-950">
+
+    <!-- 토스트 알림창 (alert 대체용) -->
+    <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform translate-y-4">
+        <div class="bg-gold-400 text-night-950 font-bold px-5 py-3 rounded-full shadow-2xl flex items-center gap-2 text-sm whitespace-nowrap">
+            <i class="fa-solid fa-circle-check"></i>
+            <span id="toast-message">알림 메시지</span>
+        </div>
+    </div>
+
+    <!-- 모바일 초대장 메인 컨테이너 -->
+    <main class="max-w-md mx-auto min-h-screen bg-gradient-to-b from-night-950 via-night-900 to-night-950 shadow-2xl relative overflow-x-hidden border-x border-white/10 pb-safe">
+        
+        <!-- 배경 보케 캔버스 (빛망울 효과) -->
+        <canvas id="bokehCanvas" class="fixed top-0 left-1/2 -translate-x-1/2 w-full max-w-md h-full pointer-events-none z-0 opacity-70"></canvas>
+
+        <!-- 1. 히어로(메인 타이틀) 섹션 -->
+        <header id="sec-top" class="relative z-10 pt-12 pb-8 px-5 text-center">
+            <!-- 상단 장식 문구 -->
+            <p class="font-script text-[26px] text-gold-200/95 tracking-wide mb-2 drop-shadow">
+                2026 Winter, colored with Rocksound
+            </p>
+            
+            <!-- 구분선 -->
+            <div class="flex items-center justify-center gap-3 my-3">
+                <span class="h-[1px] w-12 bg-gradient-to-r from-transparent to-gold-400/70"></span>
+                <i class="fa-solid fa-music text-gold-300 text-xs"></i>
+                <span class="h-[1px] w-12 bg-gradient-to-l from-transparent to-gold-400/70"></span>
+            </div>
+
+            <!-- 메인 밴드명 & 공연 타이틀 -->
+            <div class="my-5">
+                <span class="inline-block px-3.5 py-1 rounded-full bg-gold-400/15 border border-gold-400/30 text-gold-300 text-xs tracking-widest uppercase mb-3">
+                    Official Invitation
+                </span>
+                <h1 class="font-serif text-[42px] leading-tight font-bold tracking-wider text-gold-gradient drop-shadow-lg mb-1">
+                    티원밴드
+                </h1>
+                <h2 class="font-display text-[32px] leading-tight font-bold text-gold-300 tracking-wide">
+                    Winter Concert
+                </h2>
+            </div>
+
+            <!-- 서브 카피 -->
+            <p class="text-[15px] text-slate-200/95 font-light tracking-tight leading-relaxed max-w-xs mx-auto mt-4">
+                “화려한 록 선율로 채워지는<br>아름다운 순간을 함께하세요”
+            </p>
+
+            <!-- 실시간 D-Day 카운트다운 박스 -->
+            <div class="mt-7 bg-white/[0.06] backdrop-blur-md border border-gold-400/30 rounded-2xl p-4 shadow-lg">
+                <p id="dday-label" class="text-xs text-gold-300 font-semibold tracking-widest uppercase mb-2.5">
+                    공연까지 남은 시간
+                </p>
+                <div class="grid grid-cols-4 gap-2 text-center">
+                    <div class="bg-night-950/70 rounded-xl py-2.5 border border-white/10">
+                        <span id="cd-days" class="block text-2xl font-bold text-white leading-none">00</span>
+                        <span class="text-[11px] text-slate-400 uppercase mt-1 block">Days</span>
+                    </div>
+                    <div class="bg-night-950/70 rounded-xl py-2.5 border border-white/10">
+                        <span id="cd-hours" class="block text-2xl font-bold text-white leading-none">00</span>
+                        <span class="text-[11px] text-slate-400 uppercase mt-1 block">Hours</span>
+                    </div>
+                    <div class="bg-night-950/70 rounded-xl py-2.5 border border-white/10">
+                        <span id="cd-mins" class="block text-2xl font-bold text-white leading-none">00</span>
+                        <span class="text-[11px] text-slate-400 uppercase mt-1 block">Mins</span>
+                    </div>
+                    <div class="bg-night-950/70 rounded-xl py-2.5 border border-white/10">
+                        <span id="cd-secs" class="block text-2xl font-bold text-gold-400 leading-none">00</span>
+                        <span class="text-[11px] text-slate-400 uppercase mt-1 block">Secs</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- 2. 초대 인사말 섹션 -->
+        <section class="relative z-10 px-5 py-4">
+            <div class="bg-gradient-to-b from-white/[0.08] to-white/[0.02] backdrop-blur-md border border-white/10 rounded-3xl p-6 text-center shadow-xl">
+                <i class="fa-solid fa-quote-left text-gold-400/50 text-xl mb-2"></i>
+                <h3 class="font-serif text-xl font-bold text-gold-200 mb-4">초대의 글</h3>
+                <p class="text-[15px] text-slate-200 leading-[1.85] font-light break-keep">
+                    차가운 겨울바람이 불어오는 12월,<br>
+                    한 해를 따뜻하고 뜨겁게 마무리하기 위해<br>
+                    <strong class="text-gold-300 font-semibold">티원밴드</strong>가 겨울 정기공연을 준비했습니다.<br><br>
+                    열정 가득한 사운드와 익숙한 멜로디 속에서<br>
+                    함께 노래하고 즐기는 잊지 못할 밤에<br>
+                    소중한 여러분을 초대합니다.
+                </p>
+                <div class="mt-6 pt-4 border-t border-white/10 flex items-center justify-center gap-2 text-sm text-gold-300 font-medium">
+                    <span>회장 이영호 및 티원밴드 멤버 일동</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. 공연 일시 및 장소 (티켓 디자인) -->
+        <section id="sec-info" class="relative z-10 px-5 py-4 scroll-mt-4">
+            <div class="bg-night-800/85 backdrop-blur-md border border-gold-400/35 rounded-3xl overflow-hidden shadow-2xl">
+                <!-- 티켓 상단 -->
+                <div class="p-5 sm:p-6">
+                    <div class="flex items-center justify-between mb-5">
+                        <span class="text-xs font-bold tracking-widest text-gold-400 uppercase">Concert Ticket</span>
+                        <span class="text-xs text-slate-400 font-mono">NO. 2026-1219</span>
+                    </div>
+                    
+                    <div class="space-y-5">
+                        <!-- 일시 -->
+                        <div class="flex items-start gap-3.5">
+                            <div class="w-11 h-11 rounded-2xl bg-gold-400/15 border border-gold-400/30 flex items-center justify-center shrink-0 text-gold-300">
+                                <i class="fa-regular fa-calendar-check text-xl"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs text-slate-400">공연 일시</p>
+                                <p class="text-[17px] font-bold text-white mt-0.5 leading-snug">2026년 12월 19일 (토) 오후 6시</p>
+                                <p class="text-[13px] text-gold-300/90 mt-0.5">입장 시작: 오후 5시 30분부터</p>
+                            </div>
+                        </div>
+
+                        <!-- 장소 -->
+                        <div class="flex items-start gap-3.5">
+                            <div class="w-11 h-11 rounded-2xl bg-gold-400/15 border border-gold-400/30 flex items-center justify-center shrink-0 text-gold-300">
+                                <i class="fa-solid fa-location-dot text-xl"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs text-slate-400">공연 장소</p>
+                                <p class="text-[17px] font-bold text-white mt-0.5 leading-snug">위너스 라이브펍</p>
+                                <p class="text-[13px] text-slate-300 mt-0.5">경남 창원시 성산구 용지로 70, 2층</p>
+                            </div>
+                        </div>
+
+                        <!-- 주차 안내 -->
+                        <div class="flex items-start gap-3.5">
+                            <div class="w-11 h-11 rounded-2xl bg-gold-400/15 border border-gold-400/30 flex items-center justify-center shrink-0 text-gold-300">
+                                <i class="fa-solid fa-square-parking text-xl"></i>
+                            </div>
+                            <div class="flex-1">
+                                <p class="text-xs text-slate-400">주차 및 오시는 길 안내</p>
+                                <p class="text-[15px] font-bold text-white mt-0.5 leading-snug">성원그랜드오피스텔 주차장</p>
+                                <p class="text-[13px] text-gold-300 font-medium mt-0.5">
+                                    상가 주차장 이용 시 2시간 무료 지원
+                                </p>
+                                <p class="text-[12px] text-slate-300/90 mt-1 leading-relaxed">
+                                    ※ 주말 저녁 주차 공간이 혼잡할 수 있으니 가급적 <span class="text-gold-200 font-medium">대중교통 이용을 권장</span>드립니다.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 지도, 주소 복사, 캘린더 저장 버튼 그룹 (터치 영역 확대) -->
+                    <div class="grid grid-cols-2 gap-2.5 mt-6">
+                        <a href="https://map.naver.com/p/search/창원시%20성산구%20용지로%2070" target="_blank" rel="noopener noreferrer" 
+                           class="flex items-center justify-center gap-2 py-3.5 px-3 rounded-2xl bg-[#03C75A]/20 active:bg-[#03C75A]/35 border border-[#03C75A]/45 text-emerald-300 text-sm font-semibold transition active:scale-95">
+                            <i class="fa-solid fa-map-location-dot"></i>
+                            <span>네이버 지도</span>
+                        </a>
+                        <a href="https://map.kakao.com/link/search/창원시 성산구 용지로 70" target="_blank" rel="noopener noreferrer"
+                           class="flex items-center justify-center gap-2 py-3.5 px-3 rounded-2xl bg-[#FEE500]/15 active:bg-[#FEE500]/30 border border-[#FEE500]/45 text-yellow-200 text-sm font-semibold transition active:scale-95">
+                            <i class="fa-solid fa-location-arrow"></i>
+                            <span>카카오맵</span>
+                        </a>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5 mt-2.5">
+                        <button onclick="copyText('경남 창원시 성산구 용지로 70 2층 위너스 라이브펍', '공연장 주소가 복사되었습니다.')" 
+                                class="py-3.5 px-3 rounded-2xl bg-white/[0.06] active:bg-white/15 border border-white/15 text-slate-200 text-[13px] font-medium flex items-center justify-center gap-1.5 transition active:scale-95">
+                            <i class="fa-regular fa-copy"></i>
+                            <span>주소 복사</span>
+                        </button>
+                        <button onclick="downloadCalendar()" 
+                                class="py-3.5 px-3 rounded-2xl bg-gold-400/15 active:bg-gold-400/25 border border-gold-400/35 text-gold-200 text-[13px] font-medium flex items-center justify-center gap-1.5 transition active:scale-95">
+                            <i class="fa-regular fa-calendar-plus"></i>
+                            <span>캘린더 등록</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 티켓 절취선 -->
+                <div class="ticket-divider border-t border-dashed border-white/20 my-1"></div>
+
+                <!-- 티켓 하단 바코드 영역 -->
+                <div class="px-6 py-4 bg-night-950/50 flex items-center justify-between">
+                    <div>
+                        <p class="text-[10px] text-slate-400 uppercase tracking-wider">Admit One · Free Entry</p>
+                        <p class="text-xs font-medium text-gold-300">T1 BAND WINTER LIVE</p>
+                    </div>
+                    <!-- 바코드 SVG 표현 -->
+                    <div class="h-8 flex items-center gap-[2px] opacity-80" aria-hidden="true">
+                        <span class="w-[2px] h-full bg-white"></span>
+                        <span class="w-[1px] h-full bg-white"></span>
+                        <span class="w-[3px] h-full bg-white"></span>
+                        <span class="w-[1px] h-full bg-white"></span>
+                        <span class="w-[2px] h-full bg-white"></span>
+                        <span class="w-[4px] h-full bg-white"></span>
+                        <span class="w-[1px] h-full bg-white"></span>
+                        <span class="w-[2px] h-full bg-white"></span>
+                        <span class="w-[1px] h-full bg-white"></span>
+                        <span class="w-[3px] h-full bg-white"></span>
+                        <span class="w-[2px] h-full bg-white"></span>
+                        <span class="w-[1px] h-full bg-white"></span>
+                        <span class="w-[3px] h-full bg-white"></span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. 겨울공연 플레이리스트 (Setlist) 섹션 -->
+        <section id="sec-setlist" class="relative z-10 px-5 py-7 scroll-mt-4">
+            <div class="text-center mb-5">
+                <span class="text-xs text-gold-400 tracking-widest uppercase font-semibold">Winter Concert Playlist</span>
+                <h3 class="font-serif text-2xl font-bold text-white mt-1">공연 셋리스트</h3>
+                <p class="text-[13px] text-slate-400 mt-1">총 19곡의 다채로운 록 & 발라드 명곡 무대</p>
+            </div>
+
+            <!-- 유튜브 플레이리스트 바로 듣기 버튼 -->
+            <div class="mb-4">
+                <a href="https://youtube.com/playlist?list=PLVYfN7oE8gu0&si=nJp7tnDYIRay4YTv" target="_blank" rel="noopener noreferrer"
+                   class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-[#FF0000]/20 via-[#FF0000]/15 to-gold-400/15 active:from-[#FF0000]/30 active:to-gold-400/25 border border-[#FF0000]/40 flex items-center justify-center gap-2.5 text-white font-semibold text-sm shadow-lg transition active:scale-[0.98]">
+                    <i class="fa-brands fa-youtube text-[#FF3B3B] text-xl"></i>
+                    <span>공연 플레이리스트 미리 듣기</span>
+                    <i class="fa-solid fa-arrow-up-right-from-square text-xs text-slate-300 ml-0.5"></i>
+                </a>
+            </div>
+
+            <!-- 포스터 스타일 셋리스트 영역 -->
+            <div id="playlist-container" class="bg-gradient-to-b from-night-950/75 via-night-900/60 to-night-950/75 border border-gold-400/30 rounded-3xl p-4 sm:p-5 shadow-xl backdrop-blur-md">
+                <!-- 자바스크립트로 포스터 상단 디자인과 동일한 감성의 셋리스트가 렌더링됩니다 -->
+            </div>
+        </section>
+
+        <!-- 5. 티원밴드 멤버 라인업 섹션 -->
+        <section class="relative z-10 px-5 py-4">
+            <div class="bg-white/[0.04] border border-white/10 rounded-3xl p-5 sm:p-6">
+                <div class="text-center mb-5">
+                    <span class="text-xs text-gold-400 tracking-widest uppercase font-semibold">Band Lineup</span>
+                    <h3 class="font-serif text-xl font-bold text-white mt-1">함께하는 티원밴드 멤버</h3>
+                </div>
+
+                <!-- 회장 하이라이트 -->
+                <div class="mb-4 flex justify-center">
+                    <div class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-gold-500/20 via-gold-400/30 to-gold-500/20 border border-gold-400/50 text-gold-200 text-[15px] font-bold shadow">
+                        <i class="fa-solid fa-crown text-gold-400 text-xs"></i>
+                        <span>회장 이영호</span>
+                    </div>
+                </div>
+
+                <!-- 멤버 태그 그리드 (포스터 속 이름 전체 반영) -->
+                <div id="members-grid" class="flex flex-wrap justify-center gap-2">
+                    <!-- 자바스크립트로 멤버 뱃지가 렌더링됩니다 -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. 참석 여부(RSVP) 및 응원 방명록 섹션 -->
+        <section id="sec-rsvp" class="relative z-10 px-5 py-5 scroll-mt-4">
+            <div class="bg-gradient-to-b from-night-800/90 to-night-900/90 border border-gold-400/30 rounded-3xl p-5 sm:p-6 shadow-xl">
+                <div class="text-center mb-5">
+                    <span class="text-xs text-gold-400 tracking-widest uppercase font-semibold">RSVP & Cheering</span>
+                    <h3 class="font-serif text-xl font-bold text-white mt-1">참석 여부 및 응원 한마디</h3>
+                    <p class="text-[13px] text-slate-400 mt-1">공연 준비에 큰 힘이 됩니다!</p>
+                </div>
+
+                <form id="rsvp-form" class="space-y-3">
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="attendance" value="참석할게요! 🎸" class="peer sr-only" checked>
+                            <div class="text-center py-3 px-3 rounded-2xl border border-white/15 bg-white/5 text-sm text-slate-300 peer-checked:bg-gold-400/20 peer-checked:border-gold-400 peer-checked:text-gold-200 font-semibold transition">
+                                참석할게요! 🎸
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="attendance" value="마음으로 응원해요 ❤️" class="peer sr-only">
+                            <div class="text-center py-3 px-3 rounded-2xl border border-white/15 bg-white/5 text-sm text-slate-300 peer-checked:bg-gold-400/20 peer-checked:border-gold-400 peer-checked:text-gold-200 font-semibold transition">
+                                마음으로 응원 ❤️
+                            </div>
+                        </label>
+                    </div>
+
+                    <!-- 모바일 입력 시 화면 확대 방지를 위해 text-base(16px) 유지 -->
+                    <div class="space-y-2.5">
+                        <input type="text" id="guest-name" required placeholder="성함 또는 닉네임" 
+                               class="w-full bg-night-950/75 border border-white/15 rounded-2xl px-4 py-3 text-base text-white placeholder-slate-400 focus:outline-none focus:border-gold-400">
+                        <input type="text" id="guest-msg" required placeholder="티원밴드에게 응원 메시지를 남겨주세요" 
+                               class="w-full bg-night-950/75 border border-white/15 rounded-2xl px-4 py-3 text-base text-white placeholder-slate-400 focus:outline-none focus:border-gold-400">
+                    </div>
+
+                    <button type="submit" 
+                            class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-gold-500 to-gold-400 active:from-gold-400 active:to-gold-300 text-night-950 font-bold text-[15px] shadow-lg transition active:scale-[0.98]">
+                        응원 메시지 등록하기
+                    </button>
+                </form>
+
+                <!-- 등록된 응원 메시지 리스트 -->
+                <div id="guestbook-list" class="mt-5 space-y-2.5 max-h-64 overflow-y-auto pr-1">
+                    <!-- 기본 응원 메시지 샘플 -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 7. 푸터 -->
+        <footer class="relative z-10 px-5 pt-4 pb-8 text-center">
+            <p class="mt-4 font-script text-2xl text-gold-300/75">
+                2026 Winter, colored with Rocksound
+            </p>
+            <p class="text-xs text-slate-500 mt-1">
+                © 2026 T1 BAND. All rights reserved.
+            </p>
+        </footer>
+    </main>
+
+    <!-- 모바일 전용 하단 고정 퀵 네비게이션 바 -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-40 bg-night-950/90 backdrop-blur-lg border-t border-white/15 bottom-nav-safe">
+        <div class="grid grid-cols-3 h-14 text-[11px] font-medium text-slate-300">
+            <a href="#sec-info" class="flex flex-col items-center justify-center gap-1 active:text-gold-300 transition">
+                <i class="fa-solid fa-location-dot text-gold-400 text-sm"></i>
+                <span>일시·장소</span>
+            </a>
+            <a href="#sec-setlist" class="flex flex-col items-center justify-center gap-1 active:text-gold-300 transition">
+                <i class="fa-solid fa-music text-gold-400 text-sm"></i>
+                <span>셋리스트</span>
+            </a>
+            <a href="#sec-rsvp" class="flex flex-col items-center justify-center gap-1 active:text-gold-300 transition">
+                <i class="fa-solid fa-comment-dots text-gold-400 text-sm"></i>
+                <span>참석·응원</span>
+            </a>
+        </div>
+    </nav>
+
+    <script>
+        // 1. 포스터 기반 공연 셋리스트 데이터 (포스터 배치 순서 그대로)
+        const posterSetlistData = [
+            // 1열
+            { artist: "터치드", song: "Last day / Ruby" },
+            { artist: "이승윤", song: "영웅 수집가 / 역성" },
+            { artist: "한로로", song: "자처 / 집" },
+            { artist: "유다빈밴드", song: "백일몽" },
+            // 2열
+            { artist: "리센느", song: "Love attack" },
+            { artist: "데이식스", song: "예뻤어" },
+            { artist: "디어클라우드", song: "얼음 요새" },
+            { artist: "마야", song: "나를 외치다" },
+            // 3열 (가운데 타이틀 아래)
+            { artist: "더로즈", song: "Back to me" },
+            { artist: "블랙핑크", song: "불장난" },
+            { artist: "윤도현밴드", song: "박하사탕" },
+            // 4열
+            { artist: "Guns N' Roses", song: "Sweet child o' mine" },
+            { artist: "너드커넥션", song: "내게만 웃어줘요" },
+            { artist: "Cranberries", song: "Zombie" },
+            { artist: "넬", song: "기생충" },
+            // 5열
+            { artist: "혁오", song: "맛있는 술" },
+            { artist: "싸이", song: "어땠을까?" },
+            { artist: "이소라", song: "Track8" },
+            { artist: "로맨틱펀치", song: "토요일 밤이 좋아" }
+        ];
+
+        // 2. 포스터 속 전체 멤버 라인업 데이터
+        const members = [
+            "선경", "진현", "지환", "성은", "혜광",
+            "헌호", "민지", "동균", "광진", "재욱",
+            "지영", "성이", "현주", "재현", "이현"
+        ];
+
+        // 3. 토스트 알림창 표시 함수
+        let toastTimer = null;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-message');
+            toastMsg.textContent = message;
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'translate-y-4');
+            }, 2600);
+        }
+
+        // 4. 클립보드 복사 함수 (execCommand 폴백 포함)
+        function copyText(text, successMsg) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMsg);
+            } catch (err) {
+                showToast('복사에 실패했습니다. 직접 선택해 복사해주세요.');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // 5. 스마트폰 캘린더 일정(.ics) 다운로드 함수
+        function downloadCalendar() {
+            const icsContent = [
+                'BEGIN:VCALENDAR',
+                'VERSION:2.0',
+                'PRODID:-//T1 Band//Winter Concert 2026//KO',
+                'BEGIN:VEVENT',
+                'DTSTART:20261219T090000Z',
+                'DTEND:20261219T120000Z',
+                'SUMMARY:티원밴드 2026 Winter Concert',
+                'LOCATION:위너스 라이브펍 (경남 창원시 성산구 용지로 70 2층)',
+                'DESCRIPTION:2026 Winter, colored with Rocksound - 티원밴드 겨울 정기공연 (주차: 성원그랜드오피스텔 상가 주차장 2시간 무료 / 대중교통 이용 권장)',
+                'END:VEVENT',
+                'END:VCALENDAR'
+            ].join('\r\n');
+
+            const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 't1band_2026_winter_concert.ics';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('캘린더 일정 파일이 다운로드되었습니다.');
+        }
+
+        // 6. 셋리스트 렌더링 및 실시간 검색 (포스터 스타일 레이아웃)
+        function renderSetlist(filter = '') {
+            const container = document.getElementById('playlist-container');
+            const keyword = filter.trim().toLowerCase();
+            
+            const filteredSongs = posterSetlistData.filter(item =>
+                item.artist.toLowerCase().includes(keyword) ||
+                item.song.toLowerCase().includes(keyword)
+            );
+
+            if (filteredSongs.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center text-sm text-slate-400 py-8">
+                        일치하는 곡이 없습니다.
+                    </div>`;
+                return;
+            }
+
+            // 포스터 상단 '겨울공연 Playlist' 헤더 + 2열 포스터 타이포 그리드
+            const itemsHtml = filteredSongs.map(item => `
+                <div class="py-2.5 px-2 text-center rounded-xl hover:bg-white/[0.04] transition flex flex-col items-center justify-center">
+                    <span class="text-[11px] sm:text-xs text-gold-200/85 font-medium tracking-tight">
+                        ${item.artist}
+                    </span>
+                    <span class="text-[14px] sm:text-[15px] text-white font-bold tracking-tight mt-0.5 leading-snug break-keep drop-shadow-sm">
+                        ${item.song}
+                    </span>
+                </div>
+            `).join('');
+
+            container.innerHTML = `
+                <div class="text-center pb-3 mb-3 border-b border-gold-400/20">
+                    <p class="text-[13px] font-bold text-gold-300 tracking-wide">겨울공연</p>
+                    <p class="font-display text-lg font-bold text-white tracking-wider leading-tight">Playlist</p>
+                </div>
+                <div class="grid grid-cols-2 gap-x-2 gap-y-1.5">
+                    ${itemsHtml}
+                </div>
+            `;
+        }
+
+        // 7. 멤버 뱃지 렌더링
+        function renderMembers() {
+            const grid = document.getElementById('members-grid');
+            grid.innerHTML = members.map(name => `
+                <span class="px-3.5 py-2 rounded-xl bg-white/[0.06] border border-white/10 text-[13px] text-slate-200 font-medium">
+                    ${name}
+                </span>
+            `).join('');
+        }
+
+        // 8. D-Day 실시간 카운트다운 (목표일: 2026년 12월 19일 18:00:00 KST)
+        function updateCountdown() {
+            const concertDate = new Date('2026-12-19T18:00:00+09:00').getTime();
+            const now = new Date().getTime();
+            const diff = concertDate - now;
+
+            if (diff <= 0) {
+                document.getElementById('dday-label').textContent = '공연이 시작되었습니다! 🎉';
+                document.getElementById('cd-days').textContent = '00';
+                document.getElementById('cd-hours').textContent = '00';
+                document.getElementById('cd-mins').textContent = '00';
+                document.getElementById('cd-secs').textContent = '00';
+                return;
+            }
+
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const secs = Math.floor((diff % (1000 * 60)) / 1000);
+
+            document.getElementById('cd-days').textContent = String(days).padStart(2, '0');
+            document.getElementById('cd-hours').textContent = String(hours).padStart(2, '0');
+            document.getElementById('cd-mins').textContent = String(mins).padStart(2, '0');
+            document.getElementById('cd-secs').textContent = String(secs).padStart(2, '0');
+        }
+
+        // 9. 응원 방명록 기능 (로컬 스토리지 연동)
+        const defaultMessages = [
+            { name: "록스피릿", status: "참석할게요! 🎸", msg: "셋리스트 미쳤네요! 토요일 밤 불태우러 가겠습니다!" },
+            { name: "창원팬", status: "참석할게요! 🎸", msg: "티원밴드 겨울공연 너무 기대됩니다. 다들 화이팅하세요!" }
+        ];
+
+        function loadGuestbook() {
+            const saved = JSON.parse(localStorage.getItem('t1band_rsvp_2026') || 'null');
+            const list = saved || defaultMessages;
+            const container = document.getElementById('guestbook-list');
+
+            container.innerHTML = list.map(item => `
+                <div class="p-3 rounded-2xl bg-night-950/60 border border-white/10">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-xs font-bold text-gold-300">${escapeHTML(item.name)}</span>
+                        <span class="text-[10px] px-2 py-0.5 rounded-full bg-gold-400/15 text-gold-200">${escapeHTML(item.status)}</span>
+                    </div>
+                    <p class="text-xs text-slate-200 leading-relaxed">${escapeHTML(item.msg)}</p>
+                </div>
+            `).join('');
+        }
+
+        function escapeHTML(str) {
+            return str.replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+            }[tag]));
+        }
+
+        document.getElementById('rsvp-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = document.getElementById('guest-name').value.trim();
+            const msg = document.getElementById('guest-msg').value.trim();
+            const status = document.querySelector('input[name="attendance"]:checked').value;
+
+            if (!name || !msg) return;
+
+            const saved = JSON.parse(localStorage.getItem('t1band_rsvp_2026') || 'null') || [...defaultMessages];
+            saved.unshift({ name, status, msg });
+            localStorage.setItem('t1band_rsvp_2026', JSON.stringify(saved));
+
+            document.getElementById('guest-name').value = '';
+            document.getElementById('guest-msg').value = '';
+            loadGuestbook();
+            showToast('소중한 응원 메시지가 등록되었습니다!');
+        });
+
+        // 10. 밤하늘 보케(빛망울) 캔버스 애니메이션
+        function initBokehCanvas() {
+            const canvas = document.getElementById('bokehCanvas');
+            const ctx = canvas.getContext('2d');
+            let particles = [];
+
+            function resize() {
+                canvas.width = canvas.offsetWidth;
+                canvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resize);
+            resize();
+
+            const colors = ['rgba(245, 227, 179, ', 'rgba(226, 184, 87, ', 'rgba(255, 245, 220, ', 'rgba(180, 200, 255, '];
+            for (let i = 0; i < 32; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    r: Math.random() * 14 + 3,
+                    vx: (Math.random() - 0.5) * 0.25,
+                    vy: -Math.random() * 0.35 - 0.1,
+                    alpha: Math.random() * 0.35 + 0.08,
+                    color: colors[Math.floor(Math.random() * colors.length)]
+                });
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                particles.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    if (p.y + p.r < 0) {
+                        p.y = canvas.height + p.r;
+                        p.x = Math.random() * canvas.width;
+                    }
+                    if (p.x < -p.r) p.x = canvas.width + p.r;
+                    if (p.x > canvas.width + p.r) p.x = -p.r;
+
+                    const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
+                    grad.addColorStop(0, p.color + p.alpha + ')');
+                    grad.addColorStop(1, p.color + '0)');
+
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    ctx.fillStyle = grad;
+                    ctx.fill();
+                });
+                requestAnimationFrame(animate);
+            }
+            animate();
+        }
+
+        // 초기화 실행
+        window.addEventListener('DOMContentLoaded', () => {
+            renderSetlist();
+            renderMembers();
+            loadGuestbook();
+            updateCountdown();
+            setInterval(updateCountdown, 1000);
+            initBokehCanvas();
+        });
+    </script>
+</body>
+</html>
