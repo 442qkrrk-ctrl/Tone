@@ -296,7 +296,7 @@
             <div class="text-center mb-5">
                 <span class="text-xs text-gold-400 tracking-widest uppercase font-semibold">Winter Concert Playlist</span>
                 <h3 class="font-serif text-2xl font-bold text-white mt-1">공연 셋리스트</h3>
-                <p class="text-[13px] text-slate-400 mt-1">총 19곡의 다채로운 록 & 발라드 명곡 무대</p>
+                <p class="text-[13px] text-slate-400 mt-1">훼미리 11곡 · 오찻물 11곡, 총 22곡의 다채로운 무대</p>
             </div>
 
             <!-- 유튜브 플레이리스트 바로 듣기 버튼 -->
@@ -414,32 +414,42 @@
     </nav>
 
     <script>
-        // 1. 포스터 기반 공연 셋리스트 데이터 (포스터 배치 순서 그대로)
-        const posterSetlistData = [
-            // 1열
-            { artist: "터치드", song: "Last day / Ruby" },
-            { artist: "이승윤", song: "영웅 수집가 / 역성" },
-            { artist: "한로로", song: "자처 / 집" },
-            { artist: "유다빈밴드", song: "백일몽" },
-            // 2열
-            { artist: "리센느", song: "Love attack" },
-            { artist: "데이식스", song: "예뻤어" },
-            { artist: "디어클라우드", song: "얼음 요새" },
-            { artist: "마야", song: "나를 외치다" },
-            // 3열 (가운데 타이틀 아래)
-            { artist: "더로즈", song: "Back to me" },
-            { artist: "블랙핑크", song: "불장난" },
-            { artist: "윤도현밴드", song: "박하사탕" },
-            // 4열
-            { artist: "Guns N' Roses", song: "Sweet child o' mine" },
-            { artist: "너드커넥션", song: "내게만 웃어줘요" },
-            { artist: "Cranberries", song: "Zombie" },
-            { artist: "넬", song: "기생충" },
-            // 5열
-            { artist: "혁오", song: "맛있는 술" },
-            { artist: "싸이", song: "어땠을까?" },
-            { artist: "이소라", song: "Track8" },
-            { artist: "로맨틱펀치", song: "토요일 밤이 좋아" }
+        // 1. 팀별 공연 셋리스트 데이터 (훼미리 11곡 · 오찻물 11곡)
+        const teamSetlists = [
+            {
+                team: "훼미리",
+                count: 11,
+                songs: [
+                    { artist: "터치드", song: "Last day" },
+                    { artist: "유다빈밴드", song: "백일몽" },
+                    { artist: "이승윤", song: "영웅 수집가" },
+                    { artist: "혁오", song: "맛있는 술" },
+                    { artist: "한로로", song: "자처 + 사랑하게 될 거야" },
+                    { artist: "데이식스", song: "예뻤어" },
+                    { artist: "마야", song: "나를 외치다" },
+                    { artist: "더 로즈", song: "Back to me" },
+                    { artist: "너드커넥션", song: "내게만 웃어줘요" },
+                    { artist: "이소라", song: "Track 8" },
+                    { artist: "리센느 + 싸이", song: "러브어택 + 챔피온" }
+                ]
+            },
+            {
+                team: "오찻물",
+                count: 11,
+                songs: [
+                    { artist: "디어클라우드", song: "얼음요새" },
+                    { artist: "한로로", song: "ㅈㅣㅂ" },
+                    { artist: "이승윤", song: "역성" },
+                    { artist: "GNR", song: "Sweet Child O' Mine" },
+                    { artist: "블랙핑크", song: "불장난" },
+                    { artist: "YB", song: "박하사탕" },
+                    { artist: "싸이", song: "어땠을까 + 데칼코마니" },
+                    { artist: "터치드", song: "Ruby" },
+                    { artist: "The Cranberries", song: "Zombie" },
+                    { artist: "넬", song: "기생충" },
+                    { artist: "로맨틱펀치", song: "토요일 밤이 좋아" }
+                ]
+            }
         ];
 
         // 2. 포스터 속 전체 멤버 라인업 데이터
@@ -510,17 +520,49 @@
             showToast('캘린더 일정 파일이 다운로드되었습니다.');
         }
 
-        // 6. 셋리스트 렌더링 및 실시간 검색 (포스터 스타일 레이아웃)
+        // 6. 셋리스트 렌더링 (훼미리 / 오찻물 팀별 구분)
         function renderSetlist(filter = '') {
             const container = document.getElementById('playlist-container');
             const keyword = filter.trim().toLowerCase();
-            
-            const filteredSongs = posterSetlistData.filter(item =>
-                item.artist.toLowerCase().includes(keyword) ||
-                item.song.toLowerCase().includes(keyword)
-            );
 
-            if (filteredSongs.length === 0) {
+            const sectionsHtml = teamSetlists.map((group, gIdx) => {
+                const filtered = group.songs
+                    .map((item, idx) => ({ ...item, num: idx + 1 }))
+                    .filter(item =>
+                        !keyword ||
+                        group.team.toLowerCase().includes(keyword) ||
+                        item.artist.toLowerCase().includes(keyword) ||
+                        item.song.toLowerCase().includes(keyword)
+                    );
+
+                if (filtered.length === 0) return '';
+
+                const itemsHtml = filtered.map(item => `
+                    <div class="py-2 px-2 text-center rounded-xl hover:bg-white/[0.04] transition flex flex-col items-center justify-center">
+                        <span class="text-[11px] sm:text-xs text-gold-200/85 font-medium tracking-tight">
+                            ${item.num}. ${item.artist}
+                        </span>
+                        <span class="text-[13.5px] sm:text-[14.5px] text-white font-bold tracking-tight mt-0.5 leading-snug break-keep drop-shadow-sm">
+                            ${item.song}
+                        </span>
+                    </div>
+                `).join('');
+
+                return `
+                    <div class="${gIdx > 0 ? 'mt-5 pt-4 border-t border-gold-400/20' : ''}">
+                        <div class="flex items-center justify-center gap-2 mb-2.5">
+                            <span class="px-3 py-1 rounded-full bg-gold-400/15 border border-gold-400/35 text-gold-300 text-xs font-bold tracking-wide">
+                                ${group.team} (${group.count}곡)
+                            </span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-x-2 gap-y-1">
+                            ${itemsHtml}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            if (!sectionsHtml) {
                 container.innerHTML = `
                     <div class="text-center text-sm text-slate-400 py-8">
                         일치하는 곡이 없습니다.
@@ -528,26 +570,12 @@
                 return;
             }
 
-            // 포스터 상단 '겨울공연 Playlist' 헤더 + 2열 포스터 타이포 그리드
-            const itemsHtml = filteredSongs.map(item => `
-                <div class="py-2.5 px-2 text-center rounded-xl hover:bg-white/[0.04] transition flex flex-col items-center justify-center">
-                    <span class="text-[11px] sm:text-xs text-gold-200/85 font-medium tracking-tight">
-                        ${item.artist}
-                    </span>
-                    <span class="text-[14px] sm:text-[15px] text-white font-bold tracking-tight mt-0.5 leading-snug break-keep drop-shadow-sm">
-                        ${item.song}
-                    </span>
-                </div>
-            `).join('');
-
             container.innerHTML = `
                 <div class="text-center pb-3 mb-3 border-b border-gold-400/20">
                     <p class="text-[13px] font-bold text-gold-300 tracking-wide">겨울공연</p>
                     <p class="font-display text-lg font-bold text-white tracking-wider leading-tight">Playlist</p>
                 </div>
-                <div class="grid grid-cols-2 gap-x-2 gap-y-1.5">
-                    ${itemsHtml}
-                </div>
+                ${sectionsHtml}
             `;
         }
 
