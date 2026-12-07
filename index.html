@@ -600,17 +600,15 @@
             document.getElementById('cd-secs').textContent = String(secs).padStart(2, '0');
         }
 
-        // 9. 응원 방명록 기능 (로컬 스토리지 연동)
+        // 9. 응원 방명록 기능 (Google 스프레드시트 영구 보관 연동)
+        const GUESTBOOK_API_URL = 'https://script.google.com/macros/s/AKfycbxyIrV1BzbMCTXggV8Jc19tg7aMs3ArHH9rRg9QDt14Rkeoye5ljvEzON9NdOx_pQ0n/exec';
         const defaultMessages = [
             { name: "록스피릿", msg: "셋리스트 미쳤네요! 토요일 밤 불태우러 가겠습니다!" },
             { name: "창원팬", msg: "티원밴드 겨울공연 너무 기대됩니다. 다들 화이팅하세요!" }
         ];
 
-        function loadGuestbook() {
-            const saved = JSON.parse(localStorage.getItem('t1band_cheering_2026') || 'null');
-            const list = saved || defaultMessages;
+        function renderGuestbook(list) {
             const container = document.getElementById('guestbook-list');
-
             container.innerHTML = list.map(item => `
                 <div class="p-3 rounded-2xl bg-night-950/60 border border-white/10">
                     <div class="flex items-center justify-between mb-1">
@@ -621,27 +619,65 @@
             `).join('');
         }
 
+        async function loadGuestbook() {
+            const localSaved = JSON.parse(localStorage.getItem('t1band_cheering_2026') || 'null');
+            renderGuestbook(localSaved || defaultMessages);
+
+            try {
+                const res = await fetch(GUESTBOOK_API_URL, { cache: 'no-store' });
+                const data = await res.json();
+                if (data && data.ok && Array.isArray(data.list) && data.list.length > 0) {
+                    localStorage.setItem('t1band_cheering_2026', JSON.stringify(data.list));
+                    renderGuestbook(data.list);
+                }
+            } catch (err) {
+                console.warn('방명록 불러오기 실패(로컬 캐시 표시):', err);
+            }
+        }
+
         function escapeHTML(str) {
-            return str.replace(/[&<>'"]/g, tag => ({
+            return String(str).replace(/[&<>'"]/g, tag => ({
                 '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
             }[tag]));
         }
 
-        document.getElementById('rsvp-form').addEventListener('submit', function(e) {
+        document.getElementById('rsvp-form').addEventListener('submit', async function(e) {
             e.preventDefault();
-            const name = document.getElementById('guest-name').value.trim();
-            const msg = document.getElementById('guest-msg').value.trim();
+            const nameInput = document.getElementById('guest-name');
+            const msgInput = document.getElementById('guest-msg');
+            const submitBtn = this.querySelector('button[type="submit"]');
+            const name = nameInput.value.trim();
+            const msg = msgInput.value.trim();
 
             if (!name || !msg) return;
 
-            const saved = JSON.parse(localStorage.getItem('t1band_cheering_2026') || 'null') || [...defaultMessages];
-            saved.unshift({ name, msg });
-            localStorage.setItem('t1band_cheering_2026', JSON.stringify(saved));
+            const origText = submitBtn.textContent;
+            submitBtn.disabled = true;
+            submitBtn.textContent = '등록 중...';
 
-            document.getElementById('guest-name').value = '';
-            document.getElementById('guest-msg').value = '';
-            loadGuestbook();
-            showToast('소중한 응원 메시지가 등록되었습니다!');
+            try {
+                const res = await fetch(GUESTBOOK_API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ name, msg })
+                });
+                const data = await res.json();
+                if (!data || !data.ok) throw new Error('save_failed');
+
+                nameInput.value = '';
+                msgInput.value = '';
+                await loadGuestbook();
+                showToast('소중한 응원 메시지가 등록되었습니다!');
+            } catch (err) {
+                const localSaved = JSON.parse(localStorage.getItem('t1band_cheering_2026') || 'null') || [...defaultMessages];
+                localSaved.unshift({ name, msg });
+                localStorage.setItem('t1band_cheering_2026', JSON.stringify(localSaved));
+                renderGuestbook(localSaved);
+                showToast('일시적 오류로 임시 저장되었어요. 잠시 후 다시 시도해 주세요.');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = origText;
+            }
         });
 
         // 10. 밤하늘 보케(빛망울) 캔버스 애니메이션
